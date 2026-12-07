@@ -5,7 +5,7 @@
 
 ## 1.1. 개요
 
-[*Towards Standardizing Korean Grammatical Error Correction: Datasets and Annotation*(Yoon et al., 2023)](https://arxiv.org/abs/2210.14389)은 KoBART를 추가 학습하는 방식으로 한국어 GEC 모델을 구성하는 방식과 이를 평가하기 위한 KAGAS 체계를 제안했습니다.
+[*Towards Standardizing Korean Grammatical Error Correction: Datasets and Annotation*(Yoon et al., 2023)](https://arxiv.org/abs/2210.14389)은 KoBART를 추가 학습하는 방식으로 한국어 GEC 모델을 구성하는 방식과 이를 평가하기 위한 [KAGAS](https://github.com/soyoung97/Standard_Korean_GEC/tree/dfe0af9db60078edf9e35400d1a9e96148846050/KAGAS) 체계를 제안했습니다.
 
 이 저장소는 Yoon(2023) 논문에서 제안하는 방식으로 KoBART를 비롯한 토큰 기반의 언어 모델을 활용하여 한국어 GEC 모델을 학습하고 평가하는 코드와 결과를 담고 있습니다.
 
@@ -37,7 +37,7 @@ Yoon(2023)의 데이터, 학습 방식, 평가 체계를 다른 언어 모델로
 
 - [kanana-1.5-2.1b-instruct-2505](https://huggingface.co/kanana-1.5-2.1b-instruct-2505) : 카카오에서 제공하는 모델로, 한국어를 기반으로 사전 학습한 모델입니다. LLM을 기반으로 GEC 모델을 생성했을 때의 성능 차이를 확인하기 위해 선택했습니다.(파라미터 사이즈 : 2.09B)
 
-확장 단계의 구현은 [`docs/code_comment.md`](docs/code_comment.md)을, 결과는 [`docs/result_gec2.md`](docs/result_gec2.md)를 참조하시기 바랍니다.
+확장 단계의 구현은 [`gec2/`](gec2/)와 [`docs/modification.md`](docs/modification.md)를, 결과는 [`docs/result_gec2.md`](docs/result_gec2.md)를 참조하시기 바랍니다.
 
 ---
 
@@ -76,13 +76,37 @@ Yoon(2023)의 데이터, 학습 방식, 평가 체계를 다른 언어 모델로
 
 본 레포는 다음과 같은 구조를 가지고 있습니다.
 
+```
+26-13_PHDQ_BART/
+├── gec/                  # 1.2 KoBART 재현 실험
+│   ├── run.py            # 학습·평가 진입점 (python3 -m gec.run)
+│   ├── model.py          # LightningModule (디코더 마스크·dropout 수정)
+│   ├── dataset.py        # 문장 쌍 데이터셋
+│   ├── tokenizer_setup.py
+│   └── tools/            # 실행(run_one.sh, run_all.sh), 점검, 진단, 집계
+├── gec2/                 # 1.3 언어 모델 확장 실험
+│   ├── core.py           # seq2seq·LLM 공통 학습·평가
+│   ├── train_seq2seq.py, train_llm.py, evaluate.py, precheck.py
+│   ├── summarize.py, errtype.py, speed.py, rescore_kobart.py
+│   ├── queues/           # itcerdo 실행 대기열
+│   └── slurm/            # Neuron SLURM 스크립트
+├── metric/               # GLEU, M² scorer (저자 저장소, 두 실험 공용)
+├── docs/                 # 수정 내역·결과 문서
+├── logs/slurm/           # Neuron 작업 로그
+├── neuron_outputs/       # Neuron kanana 실험 점수·출력 (체크포인트 제외)
+├── LICENSE
+└── README.md
+```
+
+모든 명령은 저장소 루트에서 실행하며, 데이터는 저장소 밖의 `../data/Preprocessed/`에 둡니다.
+
 | 경로 | 내용 |
 | --- | --- |
-| `run.py`, `model.py`, `dataset.py`, `tokenizer_setup.py`, `tools/` | KoBART 재현 코드 (`--recipe legacy`가 논문 조건) |
+| `gec/` | KoBART 재현 코드 (`--recipe legacy`가 논문 조건) |
 | `gec2/` | 대형 모델 비교: 원문 기준 평가(`evaluate.py`), seq2seq·LLM 학습(`train_seq2seq.py`, `train_llm.py`), 사전 점검(`precheck.py`), 집계(`summarize.py`), 오류 유형별 점수(`errtype.py`), 추론 속도(`speed.py`), itcerdo 대기열(`queues/`), Neuron SLURM 스크립트(`slurm/`) |
 | `metric/` | GLEU, M² scorer (원 저장소) |
 
-> Yoon(2023)의 코드와 데이터셋은 이 저장소에서 제공하지 않습니다.
+> Yoon(2023)의 데이터셋과, 실행에 쓰지 않는 저자 코드(논문 실험 코드 `src/KoBART-gec/`, `KAGAS/`, `get_data/`, `eval/`)는 이 저장소에서 제공하지 않습니다. [저자 저장소(`dfe0af9`)](https://github.com/soyoung97/Standard_Korean_GEC/tree/dfe0af9db60078edf9e35400d1a9e96148846050)를 참조하시기 바랍니다.
 
 ---
 

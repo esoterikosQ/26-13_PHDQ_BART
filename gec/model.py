@@ -32,7 +32,9 @@ import numpy as np
 import torch
 from pytorch_lightning import loggers as pl_loggers                                                                                                                            
 from torch.utils.data import DataLoader, Dataset                                                                                                                               
-from dataset import KoBARTGecDataset                                                                                                                                           
+#■■ [변경] gec 패키지로 옮겨 저장소 루트에서 python3 -m gec.run으로 실행
+#■■ 원본 35행: from dataset import KoBARTGecDataset
+from gec.dataset import KoBARTGecDataset
 from transformers import BartForConditionalGeneration, PreTrainedTokenizerFast                                                                                                 
 from transformers.optimization import AdamW, get_cosine_schedule_with_warmup, get_linear_schedule_with_warmup
 from metric.gleumodule import run_gleu                                                                                                                                         

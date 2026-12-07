@@ -1,9 +1,9 @@
 # 데이터 무결성 점검: data/Preprocessed/<ds>/<ds>_{train,val,test}.txt
 import os, sys  # 경로 처리, 모듈 검색 경로 수정용
-# 현재 작업 디렉터리를 검색 경로 맨 앞에 추가 (repo/dataset.py import용)
+# 현재 작업 디렉터리(저장소 루트)를 검색 경로 맨 앞에 추가 (gec 패키지 import용)
 sys.path.insert(0, os.getcwd())
 # 학습에 쓰는 데이터셋 클래스 (read_docs 필터를 재사용하기 위함)
-from dataset import KoBARTGecDataset
+from gec.dataset import KoBARTGecDataset
 
 # 전처리 데이터 루트 경로 (실행 위치 기준 상대경로)
 ROOT = os.path.abspath('../data/Preprocessed')

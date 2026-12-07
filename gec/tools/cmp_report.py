@@ -1,7 +1,7 @@
 # cmp_new.py / cmp_old.py 결과 비교 (저장소 루트에서 .venv로 실행)
 import os, sys, json, torch
 sys.path.insert(0, os.getcwd())
-from tokenizer_setup import load_tokenizer
+from gec.tokenizer_setup import load_tokenizer
 
 O = 'outputs/tfcmp'
 new = json.load(open(f'{O}/gen_new.json'))

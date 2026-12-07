@@ -1,5 +1,5 @@
 # 저자 체크포인트(PL 1.1)의 옵티마이저·스케줄러 상태 확인
-# 사용: python3 tools/inspect_author_ckpt.py <ckpt> <train_rows>
+# 사용: python3 -m gec.tools.inspect_author_ckpt <ckpt> <train_rows>
 import sys, types, pickle, math, torch
 
 

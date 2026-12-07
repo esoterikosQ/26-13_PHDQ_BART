@@ -1,18 +1,18 @@
-# 특수 토큰 전수 점검. 실행: 저장소 루트에서 python3 tools/check_special_tokens.py [root|legacy]
+# 특수 토큰 전수 점검. 실행: 저장소 루트에서 python3 -m gec.tools.check_special_tokens [root|legacy]
 #   root  : 기준 = hyunwoongko/kobart (루트 코드),       교체 = skt/kobart-base-v1 + RobertaProcessing
 #   legacy: 기준 = SKT kobart 레거시 토크나이저 파일(논문 실험 코드), 교체 = skt/kobart-base-v1 (후처리 없음)
 import json, os, sys  # tokenizer.json 파싱, 경로/환경변수, 인자/종료코드
 import numpy as np  # 배열 동일성 비교
 
-# 저장소 루트를 모듈 검색 경로 맨 앞에 추가 (tokenizer_setup, dataset, model import용)
+# 저장소 루트를 모듈 검색 경로 맨 앞에 추가 (gec 패키지 import용)
 sys.path.insert(0, os.getcwd())
 
 # HF 토크나이저/모델/생성 설정 클래스
 from transformers import PreTrainedTokenizerFast, BartConfig, BartForConditionalGeneration, GenerationConfig
 # 토크나이저 로드와 특수 토큰 검사 함수
-from tokenizer_setup import load_tokenizer, check_model_config, special_token_report
+from gec.tokenizer_setup import load_tokenizer, check_model_config, special_token_report
 # 학습에 쓰는 데이터셋 클래스
-from dataset import KoBARTGecDataset
+from gec.dataset import KoBARTGecDataset
 
 # 첫 번째 인자로 레시피 선택 (없으면 root)
 RECIPE = sys.argv[1] if len(sys.argv) > 1 else 'root'
@@ -199,7 +199,7 @@ check('decoder_input_ids = [0] + labels[:-1]', item['decoder_input_ids'][1:n_rea
 print('\n== 5. 디코더 첫 위치 미래 토큰 누설 검사 (model.make_decoder_attention_mask)')
 import torch  # 텐서 생성/추론용
 # 디코더 어텐션 마스크를 만드는 함수
-from model import make_decoder_attention_mask
+from gec.model import make_decoder_attention_mask
 
 # 추론 모드로 교체 모델 로드
 m = BartForConditionalGeneration.from_pretrained(NEW).eval()

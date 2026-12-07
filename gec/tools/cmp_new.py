@@ -3,9 +3,9 @@
 import os, sys, json, torch
 sys.path.insert(0, os.getcwd())
 from transformers import BartForConditionalGeneration
-from tokenizer_setup import load_tokenizer
-from dataset import KoBARTGecDataset
-from model import make_decoder_attention_mask
+from gec.tokenizer_setup import load_tokenizer
+from gec.dataset import KoBARTGecDataset
+from gec.model import make_decoder_attention_mask
 
 torch.set_num_threads(4)
 OUT = 'outputs/tfcmp'

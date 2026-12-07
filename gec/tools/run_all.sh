@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # 나머지 전체 실험 대기열 (recipe legacy, batch 64, 10 epoch). 한 run이 실패해도 기록 후 다음으로 진행한다.
-# 사용: 저장소 루트에서 bash tools/run_all.sh <tag>   (run_id: <tag>_seedN, afterunion_<tag>_seedN / 기록: logs/runs.log, 끝나면 "QUEUE DONE")
+# 사용: 저장소 루트에서 bash gec/tools/run_all.sh <tag>   (run_id: <tag>_seedN, afterunion_<tag>_seedN / 기록: logs/runs.log, 끝나면 "QUEUE DONE")
 set -uo pipefail
 TAG=${1:?tag 필요}
-cd "$(dirname "$0")/.."   # 저장소 루트
+cd "$(dirname "$0")/../.."   # 저장소 루트
 stamp() { TZ=Asia/Seoul date '+%Y-%m-%d %H:%M:%S'; }
 run() {  # data run_id seed lr [init_ckpt]
   if [ -f "outputs/$1/$2/.done" ]; then echo "[$(stamp)] SKIP $1 $2 (이미 완료)" | tee -a logs/runs.log; return; fi
-  if bash tools/run_one.sh "$1" "$2" "$3" "$4" legacy ${5:+"$5"}; then
+  if bash gec/tools/run_one.sh "$1" "$2" "$3" "$4" legacy ${5:+"$5"}; then
     touch "outputs/$1/$2/.done"
   else
     echo "[$(stamp)] FAIL $1 $2 (run_one 종료 코드 $?) — 다음 run으로 진행" | tee -a logs/runs.log

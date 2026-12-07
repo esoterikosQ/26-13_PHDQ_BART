@@ -39,8 +39,11 @@ from torch.utils.data import random_split
 from pytorch_lightning.loggers import WandbLogger
 from pytorch_lightning.callbacks import ModelCheckpoint
 from transformers import BartForConditionalGeneration, PreTrainedTokenizerFast
-from dataset import KoBARTGecDataset, GecDataModule
-from model import KoBARTConditionalGeneration
+#■■ [변경] gec 패키지로 옮겨 저장소 루트에서 python3 -m gec.run으로 실행
+#■■ 원본 37행: from dataset import KoBARTGecDataset, GecDataModule
+from gec.dataset import KoBARTGecDataset, GecDataModule
+#■■ 원본 38행: from model import KoBARTConditionalGeneration
+from gec.model import KoBARTConditionalGeneration
 from pprint import pprint
 from pytorch_lightning.callbacks.early_stopping import EarlyStopping
 import datetime
@@ -49,7 +52,7 @@ from pytz import timezone
 
 #■■ [추가] 원본에 없었던 추가 라이브러리
 from pytorch_lightning.loggers import CSVLogger
-from tokenizer_setup import BASE_MODEL, load_tokenizer, check_model_config, special_token_report
+from gec.tokenizer_setup import BASE_MODEL, load_tokenizer, check_model_config, special_token_report
 import json
 
 

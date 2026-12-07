@@ -7,11 +7,11 @@ Yoon(2023)의 저자는 논문의 실험을 재현하기 위한 코드를 [깃�
 
 저자가 제공하고 있는 코드는 두 종류이다.
 
-우선, `src/KoBART-gec/` 디렉토리에는 논문 작성을 위해 사용한 코드(이하 논문 코드)가 수록되어 있다. 저장소의 루트에 저장되어 있는 코드(이하 레거시 코드)는 공개용으로 정리한 실행 코드로, README에서는 레거시 코드를 사용하도록 안내하고 있다. 
+우선, [`src/KoBART-gec/`](https://github.com/soyoung97/Standard_Korean_GEC/tree/dfe0af9db60078edf9e35400d1a9e96148846050/src/KoBART-gec) 디렉토리에는 논문 작성을 위해 사용한 코드(이하 논문 코드)가 수록되어 있다. [저장소의 루트](https://github.com/soyoung97/Standard_Korean_GEC/tree/dfe0af9db60078edf9e35400d1a9e96148846050)에 저장되어 있는 코드(이하 레거시 코드)는 공개용으로 정리한 실행 코드로, README에서는 레거시 코드를 사용하도록 안내하고 있다. 
 
-재현 실험을 위해서는 레거시 코드를 기본으로 사용하여 수정하였고, 논문 코드는 학습, 생성 설정과 모델, 학습률 설정을 위해 참고하였다.
+재현 실험을 위해서는 레거시 코드를 기본으로 사용하여 수정하였고(수정본은 이 저장소의 `gec/`), 논문 코드는 학습, 생성 설정과 모델, 학습률 설정을 위해 참고하였다.
 
-| 항목 | 레거시 코드 (`run.py`·`model.py`·`dataset.py`) | 논문 코드 (`src/KoBART-gec/`) |
+| 항목 | 레거시 코드 (`run.py`·`model.py`·`dataset.py`) | 논문 코드 ([`src/KoBART-gec/`](https://github.com/soyoung97/Standard_Korean_GEC/tree/dfe0af9db60078edf9e35400d1a9e96148846050/src/KoBART-gec)) |
 | --- | --- | --- |
 | 용도 | 공개용으로 정리한 실행 코드 (저자 README가 안내) | 논문 수치를 낸 실험 코드 |
 | 환경 | transformers 4.8.1, PyTorch Lightning 1.1.0, torch 1.7.1 | transformers 4.0.0 (이하 동일)|
@@ -79,7 +79,7 @@ Yoon(2023)의 저자는 논문의 실험을 재현하기 위한 코드를 [깃�
 | 토크나이저 | 레거시 SKT 토크나이저 파일과 비교 | 전체 데이터 155,547쌍 인코딩 결과 출력값 동일 |
 | 가중치 | 레거시 코드와 가중치값 비교|  < 0.0 범위에서 동일 |
 | 모델 계산·빔서치 | transformers 4.0.0 + torch 1.7.1 환경(CPU)에서 같은 체크포인트로 비교 | 생성 256/256 토큰 일치, logits 차이 ≤ 9e-5 |
-| 정답 M² | 공식 `native_test.m2`를 현재 KAGAS로 재생성해 비교 | 2632/2634 블록 일치 |
+| 정답 M² | 공식 `native_test.m2`를 현재 [KAGAS](https://github.com/soyoung97/Standard_Korean_GEC/tree/dfe0af9db60078edf9e35400d1a9e96148846050/KAGAS)로 재생성해 비교 | 2632/2634 블록 일치 |
 | 평가 파이프라인 | 저자 체크포인트(run 122)를 실험 파이프라인으로 채점 | 검증 GLEU 46.91 / 저자 기록 46.9129 / 테스트 GLEU 45.30 |
 | 학습 설정 | yaml·체크포인트의 lr 스케줄(step 1244에서 2.25e-5)·AdamW 설정 비교 | lr 스케줄(step 1244에서 2.25e-5) / AdamW 설정 모두 legacy recipe와 일치 |
 
@@ -98,12 +98,12 @@ Yoon(2023)의 저자는 논문의 실험을 재현하기 위한 코드를 [깃�
 
 | 파일 | 내용 |
 | --- | --- |
-| `run.py` | PL 2.x Trainer, `--recipe {root,legacy}`, `--data` 기반 데이터 경로, 검증 GLEU 최고 체크포인트 1개 저장, `--resume_finetune`(시나리오 2), `--eval_test`, `--run_id`, 실행마다 특수 토큰 기록 |
-| `model.py` | PL 2.x 훅(`on_*_epoch_end`), **디코더 첫 토큰 비마스킹**(`make_decoder_attention_mask`), **학습 epoch마다 `train()`으로 dropout 활성화**, 스케줄러·생성 설정 인자화, 고장 난 M² 블록 제거 |
-| `tokenizer_setup.py` (신규) | `skt/kobart-base-v1` 토크나이저 로딩(recipe별 `<s>…</s>` 부착 여부)과 특수 토큰·config 검사 |
-| `tools/` (신규) | 실행(`run_one.sh`, `run_all.sh`), 점검(`check_special_tokens.py` 등), 요약(`summarize_runs.py`), 진단 스크립트 |
+| `gec/run.py` | PL 2.x Trainer, `--recipe {root,legacy}`, `--data` 기반 데이터 경로, 검증 GLEU 최고 체크포인트 1개 저장, `--resume_finetune`(시나리오 2), `--eval_test`, `--run_id`, 실행마다 특수 토큰 기록 |
+| `gec/model.py` | PL 2.x 훅(`on_*_epoch_end`), **디코더 첫 토큰 비마스킹**(`make_decoder_attention_mask`), **학습 epoch마다 `train()`으로 dropout 활성화**, 스케줄러·생성 설정 인자화, 고장 난 M² 블록 제거 |
+| `gec/tokenizer_setup.py` (신규) | `skt/kobart-base-v1` 토크나이저 로딩(recipe별 `<s>…</s>` 부착 여부)과 특수 토큰·config 검사 |
+| `gec/tools/` (신규) | 실행(`run_one.sh`, `run_all.sh`), 점검(`check_special_tokens.py` 등), 요약(`summarize_runs.py`), 진단 스크립트 |
 
-논문 재현에는 `--recipe legacy`를 쓴다. 논문 실험 코드(`src/KoBART-gec`)와 같은 조건이다: SKT 토크나이저 형식(`<s>…</s>` 미부착), cosine 스케줄 + warmup 0.1, gradient clipping 1.0, 생성 시작 토큰 0, repetition_penalty 없음. `root`는 비교용으로만 남겼다. 최신 transformers에서는 디코더 누설을 피할 수 없어 점검에서 실패한다.
+논문 재현에는 `--recipe legacy`를 쓴다. 논문 실험 코드([`src/KoBART-gec`](https://github.com/soyoung97/Standard_Korean_GEC/tree/dfe0af9db60078edf9e35400d1a9e96148846050/src/KoBART-gec))와 같은 조건이다: SKT 토크나이저 형식(`<s>…</s>` 미부착), cosine 스케줄 + warmup 0.1, gradient clipping 1.0, 생성 시작 토큰 0, repetition_penalty 없음. `root`는 비교용으로만 남겼다. 최신 transformers에서는 디코더 누설을 피할 수 없어 점검에서 실패한다.
 
 ## 6. 실행
 
@@ -143,10 +143,10 @@ cd -
 
 ```bash
 mkdir -p logs
-python3 tools/check_special_tokens.py legacy     # 토크나이저·config·디코더 누설 점검 (종료 코드 0이어야 함)
-bash tools/run_all.sh <tag>                       # 21 run 전체 (tmux 권장, RTX 5090에서 약 12시간)
-bash tools/run_one.sh <data> <run_id> <seed> <lr> legacy [init_ckpt]   # 개별 run: 점검 → 학습 → 테스트 → M²
-python3 tools/summarize_runs.py logs/runs.log <tag>                    # 3-seed 평균 vs 논문 Table 6
+python3 -m gec.tools.check_special_tokens legacy  # 토크나이저·config·디코더 누설 점검 (종료 코드 0이어야 함)
+bash gec/tools/run_all.sh <tag>                   # 21 run 전체 (tmux 권장, RTX 5090에서 약 12시간)
+bash gec/tools/run_one.sh <data> <run_id> <seed> <lr> legacy [init_ckpt]   # 개별 run: 점검 → 학습 → 테스트 → M²
+python3 gec/tools/summarize_runs.py logs/runs.log <tag>                    # 3-seed 평균 vs 논문 Table 6
 ```
 
 체크포인트는 `outputs/<data>/<run_id>/model_ckpt/`, 생성 결과는 `outputs/generation/<data>/<run_id>/epoch<N>/{val,test}/`에 저장된다.
