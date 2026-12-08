@@ -4,7 +4,7 @@
 
 **파일 주고받기 규칙 (plan2 §0)**
 - 코드·스크립트 수정은 GitHub로만 한다: Claude가 GitHub `main`에 올리고 → Neuron·itcerdo에서 `git pull`. Neuron에서 추적 파일을 직접 고치지 않는다(고칠 게 있으면 알려 주면 반영). Neuron 전용 값은 git에 올라가지 않는 `gec2/slurm/paths.local.sh`에 둔다.
-- 결과는 `bash gec2/slurm/share_results.sh`로 push한다(`git add` → commit → push만 함). 무엇이 올라갈지는 `.gitignore`가 정한다: `logs/slurm/`과 `neuron_outputs/`의 로그·설정·점수·출력만 올라가고, 체크포인트와 데이터 원문 사본은 제외된다. itcerdo·Claude는 `git pull`로 받는다.
+- 결과는 `bash gec2/slurm/share_results.sh`로 push한다(`git add` → commit → push만 함). 무엇이 올라갈지는 `.gitignore`가 정한다: `neuron_outputs/`의 로그·설정·점수·출력만 올라가고, 체크포인트와 데이터 원문 사본, slurm 로그(`logs/slurm/`)는 제외된다. itcerdo·Claude는 `git pull`로 받는다.
 - 데이터셋·체크포인트처럼 GitHub에 올리지 않는 파일은 사용자가 직접 옮긴다.
 - `git pull`은 작업이 대기 중이거나 끝났을 때 한다. 작업 스크립트 본문(`llm_*.sh`, `common.sh`, `paths.sh`)은 실행 시점에 읽히므로, 실행 중에 바꾸면 그 작업이 깨질 수 있다.
 
@@ -17,7 +17,7 @@
 | 모델 | `/scratch/r984a02/phdq_bart/models/kanana-1.5-2.1b-instruct-2505` |
 | conda 환경 | 이름 `phdq_bart` (`CONDA_ENV`) |
 | 출력 | 저장소 안 `neuron_outputs/kanana-1.5-2.1b/<data>/<run_id>/` (체크포인트 `ckpt/`는 git 제외) |
-| slurm 로그 | 저장소 루트의 `logs/slurm/<작업이름>_<jobid>.out` (git에 올라감) |
+| slurm 로그 | 저장소 루트의 `logs/slurm/<작업이름>_<jobid>.out` (git에 올리지 않음) |
 
 ## 1. 한 번만 하는 준비 (로그인 노드)
 
@@ -67,7 +67,7 @@ cd /scratch/r984a02/phdq_bart/26-13_PHDQ_BART      # 반드시 저장소 루트�
 sbatch gec2/slurm/a100x2_smoke.sbatch               # A100이 막히면: sbatch gec2/slurm/h200x1_smoke.sbatch
 ```
 
-끝나면 `bash gec2/slurm/share_results.sh`로 올린다(slurm 로그 `logs/slurm/gec2-a100x2_smoke_<jobid>.out`와 run 디렉토리 `neuron_outputs/kanana-1.5-2.1b/native/smoke_*`). 이 결과로 GPU 메모리(40/80GB), micro batch·생성 batch·gradient checkpointing 여부, 대표 epoch 작업의 `--time`을 정해 스크립트를 갱신한다.
+끝나면 `bash gec2/slurm/share_results.sh`로 run 디렉토리 `neuron_outputs/kanana-1.5-2.1b/native/smoke_*`를 올린다. slurm 로그 `logs/slurm/gec2-a100x2_smoke_<jobid>.out`는 Neuron에서 확인한다. 이 결과로 GPU 메모리(40/80GB), micro batch·생성 batch·gradient checkpointing 여부, 대표 epoch 작업의 `--time`을 정해 스크립트를 갱신한다.
 
 ## 3. 대표 epoch 측정 → 본 실행
 
@@ -101,7 +101,7 @@ run 디렉토리는 `neuron_outputs/kanana-1.5-2.1b/<data>/s2_lr1e-5_seed<N>/`�
 
 ## 4. 공유할 것 (run마다)
 
-작업이 끝날 때마다 로그인 노드에서 `bash gec2/slurm/share_results.sh`를 실행한다. `.gitignore` 기준으로 run 디렉토리에서 `ckpt/`(재개용 약 25GB, 평가용 약 8GB)와 데이터 원문 사본(`source.txt`, `reference.txt`)을 뺀 나머지와 `logs/slurm/*.out`이 올라간다.
+작업이 끝날 때마다 로그인 노드에서 `bash gec2/slurm/share_results.sh`를 실행한다. `.gitignore` 기준으로 run 디렉토리에서 `ckpt/`(재개용 약 25GB, 평가용 약 8GB)와 데이터 원문 사본(`source.txt`, `reference.txt`)을 뺀 나머지가 올라간다. slurm 로그(`logs/slurm/*.out`)는 올리지 않는다.
 
 | 파일 | 내용 |
 | --- | --- |

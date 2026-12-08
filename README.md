@@ -43,7 +43,9 @@ Yoon(2023)의 데이터, 학습 방식, 평가 체계를 다른 언어 모델로
 
 ## 1.4. 결과 요약
 
-페이즈 1.2를 수행한 결과, 전반적인 성능이 논문에서 제시한 수치보다 다소 향상되었습니다. 라이브러리에서 지원하지 않는 기능 역시 최대한 논문에서 제시한 레시피와 유사하게 재현했기 때문에 성능 차이는 라이브러리 환경이 달라지면서 발생한 차이라고 판단됩니다. (학습한 모델을 이용해서 생성한 테스트 데이터의 오류문-교정문 쌍 예시는 [`data_example/kobart_test_samples.tsv`](../data_example/kobart_test_samples.tsv) 참조)
+### 1.4.1. P1.2 결과
+
+페이즈 1.2를 수행한 결과, 전반적인 성능이 논문에서 제시한 수치보다 다소 향상되었습니다. 라이브러리에서 지원하지 않는 기능 역시 최대한 논문에서 제시한 레시피와 유사하게 재현했기 때문에 성능 차이는 라이브러리 환경이 달라지면서 발생한 차이라고 판단됩니다. (학습한 모델을 이용해서 생성한 테스트 데이터의 오류문-교정문 쌍 예시는 [`data_example/kobart_test_samples.tsv`](data_example/kobart_test_samples.tsv) 참조)
 
 페이즈 1.2의 결과는 아래와 같습니다. (3-seed 평균, 재현/논문 순서로 기록, 괄호는 논문에서 제시한 수치와의 차이)
 
@@ -56,6 +58,8 @@ Yoon(2023)의 데이터, 학습 방식, 평가 체계를 다른 언어 모델로
 | 2 Union→개별 | Kor-Learner | **44.19** / 42.66 (+1.53) | 52.15 / 53.51 (−1.36) | 23.47 / 21.18 (+2.29) | 41.88 / 41.00 (+0.88) |
 | 2 Union→개별 | Kor-Native | **60.96** / 59.71 (+1.25) | 86.28 / 85.47 (+0.81) | 48.73 / 47.38 (+1.35) | 74.70 / 73.63 (+1.07) |
 | 2 Union→개별 | Kor-Lang8 | **29.35** / 28.65 (+0.70) | 37.84 / 37.46 (+0.38) | 13.05 / 12.00 (+1.05) | 27.41 / 26.78 (+0.63) |
+
+### 1.4.2. P1.3 결과
 
 페이즈 1.3을 수행한 결과, (1) 모델의 고유한 성능에 따라 GEC 성능에 차이가 생기고, (2) 같은 모델이라면 파라미터 사이즈가 큰 모델의 성능이 더 뛰어나다는 점을 확인할 수 있었습니다. 단, (2)의 결과는 T5 모델 한 종류만 놓고 내린 결론이기 때문에 스케일과 성능이 어느 정도 연관성이 있는지는 좀 더 다양한 사이즈 모델과 더 큰 데이터셋을 이용한 비교가 필요합니다. 일례로, pko-t5-large보다 10배 이상 사이즈가 큰 kanana-1.5-2.1b 모델의 성능은 pko-t5-large와 큰 차이가 없었습니다.
 
@@ -91,9 +95,8 @@ Yoon(2023)의 데이터, 학습 방식, 평가 체계를 다른 언어 모델로
 │   ├── queues/           # itcerdo 실행 대기열
 │   └── slurm/            # Neuron SLURM 스크립트
 ├── metric/               # GLEU, M² scorer (저자 저장소, 두 실험 공용)
-├── data_example/         # 데이터셋별 예시 10쌍 (native, korean_learner, lang8)
+├── data_example/         # 데이터셋 예시, KoBART 생성 예시, Native 중복 내역
 ├── docs/                 # 수정 내역·결과 문서, 실험 계획·작업 기록
-├── logs/slurm/           # Neuron SLURM 작업 로그 (*.out)
 ├── neuron_outputs/       # Neuron kanana 실험 결과 (체크포인트 제외)
 │   ├── kanana-1.5-2.1b/<data>/<run_id>/   # 점수(scores.json)·생성문·epoch 기록·설정
 │   └── precheck/         # 사전 점검 결과
@@ -108,9 +111,8 @@ Yoon(2023)의 데이터, 학습 방식, 평가 체계를 다른 언어 모델로
 | `gec/` | KoBART 재현 코드 (`--recipe legacy`가 논문 조건). 실행은 `bash gec/tools/run_one.sh`, `bash gec/tools/run_all.sh` |
 | `gec2/` | 대형 모델 비교: 원문 기준 평가(`evaluate.py`), seq2seq·LLM 학습(`train_seq2seq.py`, `train_llm.py`), 사전 점검(`precheck.py`), 집계(`summarize.py`), 오류 유형별 점수(`errtype.py`), 추론 속도(`speed.py`), itcerdo 대기열(`queues/`), Neuron SLURM 스크립트(`slurm/`) |
 | `metric/` | GLEU, M² scorer (원 저장소) |
-| `data_example/` | Kor-Native·Kor-Learner·Kor-Lang8의 예시 문장 쌍 10개씩. 전체 파일과 테스트 파일의 행 번호 포함 |
+| `data_example/` | 데이터셋별 예시 문장 쌍 10개씩(`korean_native.tsv`, `korean_learner.tsv`, `korean_lang8.tsv`, 전체·테스트 파일의 행 번호 포함), KoBART 재현 모델의 테스트 생성 예시 10개(`kobart_test_samples.tsv`), Native 테스트셋과 학습·검증 데이터의 교정문 중복 내역(`native_test_correction_overlap.tsv`) |
 | `docs/` | 수정 내역(`modification.md`), 결과(`result_kobart.md`, `result_gec2.md`), 실험 계획(`plan.md`, `plan2.md`), 작업 기록(`log.md`) |
-| `logs/slurm/` | Neuron에서 실행한 kanana 사전 점검·스모크·학습 작업의 SLURM 로그 29개 |
 | `neuron_outputs/` | kanana 실험 run별 결과: 테스트 점수(`test/scores.json`), 생성문, epoch별 검증 기록, 학습 설정·환경 기록. 체크포인트와 데이터 원문 사본은 제외 |
 
 > Yoon(2023)의 데이터셋 전체와, 실행에 쓰지 않는 저자 코드(논문 실험 코드 `src/KoBART-gec/`, `KAGAS/`, `get_data/`, `eval/`)는 이 저장소에서 제공하지 않습니다. 데이터는 `data_example/`의 예시만 포함하며, 코드는 [저자 저장소(`dfe0af9`)](https://github.com/soyoung97/Standard_Korean_GEC/tree/dfe0af9db60078edf9e35400d1a9e96148846050)를 참조하시기 바랍니다.

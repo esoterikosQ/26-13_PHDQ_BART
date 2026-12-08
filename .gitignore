@@ -16,9 +16,8 @@ gec2/slurm/paths.local.sh
 /src/
 /requirements.txt
 
-# 로그: slurm 로그(logs/slurm/)만 올린다
-/logs/*
-!/logs/slurm/
+# 로그 (slurm 로그 logs/slurm/ 포함)는 올리지 않는다
+/logs/
 
 # Neuron 결과(neuron_outputs/)는 로그·점수·출력만 올리고, 체크포인트와 데이터 원문 사본은 제외
 neuron_outputs/**/ckpt/
