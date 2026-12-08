@@ -43,7 +43,7 @@ Yoon(2023)의 데이터, 학습 방식, 평가 체계를 다른 언어 모델로
 
 ## 1.4. 결과 요약
 
-페이즈 1.2를 수행한 결과, 전반적인 성능이 논문에서 제시한 수치보다 다소 향상되었습니다. 라이브러리에서 지원하지 않는 기능 역시 최대한 논문에서 제시한 레시피와 유사하게 재현했기 때문에 성능 차이는 라이브러리 환경이 달라지면서 발생한 차이라고 판단됩니다.
+페이즈 1.2를 수행한 결과, 전반적인 성능이 논문에서 제시한 수치보다 다소 향상되었습니다. 라이브러리에서 지원하지 않는 기능 역시 최대한 논문에서 제시한 레시피와 유사하게 재현했기 때문에 성능 차이는 라이브러리 환경이 달라지면서 발생한 차이라고 판단됩니다. (학습한 모델을 이용해서 생성한 테스트 데이터의 오류문-교정문 쌍 예시는 [`data_example/kobart_test_samples.tsv`](../data_example/kobart_test_samples.tsv) 참조)
 
 페이즈 1.2의 결과는 아래와 같습니다. (3-seed 평균, 재현/논문 순서로 기록, 괄호는 논문에서 제시한 수치와의 차이)
 
@@ -91,9 +91,12 @@ Yoon(2023)의 데이터, 학습 방식, 평가 체계를 다른 언어 모델로
 │   ├── queues/           # itcerdo 실행 대기열
 │   └── slurm/            # Neuron SLURM 스크립트
 ├── metric/               # GLEU, M² scorer (저자 저장소, 두 실험 공용)
-├── docs/                 # 수정 내역·결과 문서
-├── logs/slurm/           # Neuron 작업 로그
-├── neuron_outputs/       # Neuron kanana 실험 점수·출력 (체크포인트 제외)
+├── data_example/         # 데이터셋별 예시 10쌍 (native, korean_learner, lang8)
+├── docs/                 # 수정 내역·결과 문서, 실험 계획·작업 기록
+├── logs/slurm/           # Neuron SLURM 작업 로그 (*.out)
+├── neuron_outputs/       # Neuron kanana 실험 결과 (체크포인트 제외)
+│   ├── kanana-1.5-2.1b/<data>/<run_id>/   # 점수(scores.json)·생성문·epoch 기록·설정
+│   └── precheck/         # 사전 점검 결과
 ├── LICENSE
 └── README.md
 ```
@@ -102,11 +105,15 @@ Yoon(2023)의 데이터, 학습 방식, 평가 체계를 다른 언어 모델로
 
 | 경로 | 내용 |
 | --- | --- |
-| `gec/` | KoBART 재현 코드 (`--recipe legacy`가 논문 조건) |
+| `gec/` | KoBART 재현 코드 (`--recipe legacy`가 논문 조건). 실행은 `bash gec/tools/run_one.sh`, `bash gec/tools/run_all.sh` |
 | `gec2/` | 대형 모델 비교: 원문 기준 평가(`evaluate.py`), seq2seq·LLM 학습(`train_seq2seq.py`, `train_llm.py`), 사전 점검(`precheck.py`), 집계(`summarize.py`), 오류 유형별 점수(`errtype.py`), 추론 속도(`speed.py`), itcerdo 대기열(`queues/`), Neuron SLURM 스크립트(`slurm/`) |
 | `metric/` | GLEU, M² scorer (원 저장소) |
+| `data_example/` | Kor-Native·Kor-Learner·Kor-Lang8의 예시 문장 쌍 10개씩. 전체 파일과 테스트 파일의 행 번호 포함 |
+| `docs/` | 수정 내역(`modification.md`), 결과(`result_kobart.md`, `result_gec2.md`), 실험 계획(`plan.md`, `plan2.md`), 작업 기록(`log.md`) |
+| `logs/slurm/` | Neuron에서 실행한 kanana 사전 점검·스모크·학습 작업의 SLURM 로그 29개 |
+| `neuron_outputs/` | kanana 실험 run별 결과: 테스트 점수(`test/scores.json`), 생성문, epoch별 검증 기록, 학습 설정·환경 기록. 체크포인트와 데이터 원문 사본은 제외 |
 
-> Yoon(2023)의 데이터셋과, 실행에 쓰지 않는 저자 코드(논문 실험 코드 `src/KoBART-gec/`, `KAGAS/`, `get_data/`, `eval/`)는 이 저장소에서 제공하지 않습니다. [저자 저장소(`dfe0af9`)](https://github.com/soyoung97/Standard_Korean_GEC/tree/dfe0af9db60078edf9e35400d1a9e96148846050)를 참조하시기 바랍니다.
+> Yoon(2023)의 데이터셋 전체와, 실행에 쓰지 않는 저자 코드(논문 실험 코드 `src/KoBART-gec/`, `KAGAS/`, `get_data/`, `eval/`)는 이 저장소에서 제공하지 않습니다. 데이터는 `data_example/`의 예시만 포함하며, 코드는 [저자 저장소(`dfe0af9`)](https://github.com/soyoung97/Standard_Korean_GEC/tree/dfe0af9db60078edf9e35400d1a9e96148846050)를 참조하시기 바랍니다.
 
 ---
 
@@ -122,7 +129,7 @@ ___
 
 ## 출처 및 라이선스
 
-이 저장소에서 사용한 코드는 [soyoung97/Standard_Korean_GEC](https://github.com/soyoung97/Standard_Korean_GEC) (`dfe0af9`)에 기반하였으며, **생성형 서비스(Claude, Codex)를 이용하여 작성 후 저자가 검토하였습니다.**
+이 저장소에서 사용한 코드는 [soyoung97/Standard_Korean_GEC](https://github.com/soyoung97/Standard_Korean_GEC) (`dfe0af9`)에 기반하였으며, **생성형 서비스(Claude, Codex)를 이용하여 작성 후 작성자가 검토하였습니다.**
 
 원 논문의 인용 표기는 아래와 같습니다.
 ```
